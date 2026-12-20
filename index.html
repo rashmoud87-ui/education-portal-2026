@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f5f5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="قرارات التعليم" />
+  <title>بوابة قرارات وزارة التربية والتعليم والتعليم الفني</title>
+  <meta name="description" content="مرجع شامل للقرارات الوزارية والكتب الدورية والقوانين الخاصة بوزارة التربية والتعليم والتعليم الفني" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3Z" fill="currentColor" opacity=".95"/>
+          <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82Z" fill="currentColor" opacity=".7"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">وزارة التربية والتعليم والتعليم الفني</span>
+        <span class="brand-sub">بوابة القرارات والكتب الدورية والقوانين</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="topbar-link" href="#fundSection">صندوق الدعم</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <p class="hero-kicker">المرجع الرقمي الموحد</p>
+      <h1>كل ما يخص <span class="accent">القرارات والتعليمات</span> في مكان واحد</h1>
+      <p class="hero-lead">ابحث واطّلع على القرارات الوزارية، الكتب الدورية، القوانين، ولوائح صندوق دعم وتمويل المشروعات التعليمية — بسرعة وسهولة من أي جهاز.</p>
+
+      <div class="search-wrap">
+        <div class="search-bar">
+          <div class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </div>
+          <input id="searchInput" type="search" placeholder="ابحث باسم القرار، رقمه، السنة، أو كلمة مفتاحية..." autocomplete="off" />
+          <button id="clearSearch" class="clear-btn" aria-label="مسح البحث" title="مسح">×</button>
+        </div>
+        <div class="search-meta">
+          <span id="resultsCount">0</span> نتيجة
+          <span class="meta-sep">•</span>
+          <span id="activeFilterLabel">كل المستندات</span>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">مستند</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="statDecisions">0</span>
+          <span class="stat-label">قرار وزاري</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="statCirculars">0</span>
+          <span class="stat-label">كتاب دوري</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="statLaws">0</span>
+          <span class="stat-label">قانون</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="section-block">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">التصنيفات</p>
+          <h2 class="section-title">تصفح حسب القسم</h2>
+        </div>
+      </div>
+      <div class="categories-grid" id="categoriesGrid">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <section class="section-block" id="fundSection">
+      <div class="fund-banner">
+        <div class="fund-banner-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 7c0-2.2 3.1-4 7-4s7 1.8 7 4-3.1 4-7 4-7-1.8-7-4Z"/><path d="M5 7v5c0 2.2 3.1 4 7 4s7-1.8 7-4V7"/><path d="M5 12v5c0 2.2 3.1 4 7 4s7-1.8 7-4v-5"/></svg>
+        </div>
+        <div class="fund-banner-body">
+          <p class="fund-kicker">قسم خاص</p>
+          <h2>صندوق دعم وتمويل وإدارة وتشييد المشروعات التعليمية</h2>
+          <p>يجمع هذا القسم القوانين والقرارات واللوائح المنظمة للصندوق، بما في ذلك قانون إنشاء الصندوق وتعديلاته والقرارات التنفيذية ذات الصلة.</p>
+          <div class="fund-actions">
+            <button class="btn btn-primary" id="openFundBtn">عرض مستندات الصندوق</button>
+            <button class="btn btn-outline-light" id="openFundLawBtn">فتح قانون الصندوق مباشرة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="section-kicker">المستندات</p>
+          <h2 class="section-title" id="listingTitle">كل المستندات</h2>
+        </div>
+        <div class="filters-row">
+          <label class="filter-label">
+            <span>النوع</span>
+            <select id="typeFilter" class="filter-select">
+              <option value="all">الكل</option>
+              <option value="قرار وزاري">قرارات وزارية</option>
+              <option value="كتاب دوري">كتب دورية</option>
+              <option value="قانون">قوانين</option>
+              <option value="مستند">مستندات أخرى</option>
+            </select>
+          </label>
+          <label class="filter-label">
+            <span>السنة</span>
+            <select id="yearFilter" class="filter-select">
+              <option value="all">كل السنوات</option>
+            </select>
+          </label>
+          <label class="filter-label">
+            <span>الترتيب</span>
+            <select id="sortFilter" class="filter-select">
+              <option value="year-desc">الأحدث سنة</option>
+              <option value="year-asc">الأقدم سنة</option>
+              <option value="title">حسب الاسم</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="results-list" id="resultsList">
+        <!-- filled by JS -->
+      </div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">🔎</div>
+        <h3>لا توجد نتائج مطابقة</h3>
+        <p>جرّب تغيير كلمات البحث أو اختيار تصنيف آخر.</p>
+        <button class="btn btn-primary" id="resetBtn">عرض كل المستندات</button>
+      </div>
+      <div class="load-more-wrap">
+        <button class="btn btn-outline" id="loadMoreBtn" hidden>عرض المزيد</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">بوابة قرارات وزارة التربية والتعليم والتعليم الفني</div>
+        <p class="footer-note">مرجع تنظيمي للقرارات والكتب الدورية والقوانين. يُرجى الرجوع إلى الأصل الورقي/الرسمي المعتمد عند الاقتباس.</p>
+      </div>
+      <div class="footer-meta">
+        <span id="footerCount"></span>
+        <span>يعمل على الموبايل والكمبيوتر</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div class="modal" id="detailModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-panel" role="document">
+      <div class="modal-header">
+        <div class="modal-header-text">
+          <p class="modal-type" id="modalType"></p>
+          <h3 class="modal-title" id="modalTitle"></h3>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta" id="modalMeta"></div>
+        <div class="modal-tags" id="modalTags"></div>
+        <div class="modal-actions">
+          <a class="btn btn-primary" id="modalOpen" href="#" target="_blank" rel="noopener">فتح المستند</a>
+          <a class="btn btn-outline" id="modalDownload" href="#" download>تحميل</a>
+          <button class="btn btn-soft" id="modalCopy">نسخ اسم المستند</button>
+        </div>
+        <div class="viewer-wrap" id="viewerWrap">
+          <div class="viewer-bar">
+            <span>معاينة المستند</span>
+            <span class="viewer-hint" id="viewerHint"></span>
+          </div>
+          <iframe id="docFrame" class="doc-frame" title="معاينة المستند" loading="lazy"></iframe>
+          <div class="doc-fallback" id="docFallback" hidden>
+            <p>لا يمكن عرض هذا النوع من الملفات داخل المتصفح مباشرة.</p>
+            <p>استخدم زر "فتح المستند" أو "تحميل" لعرضه.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () { /* local file mode */ });
+      });
+    }
+  </script>
+</body>
+</html>
