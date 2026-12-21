@@ -98,6 +98,16 @@
     return relPath.split('/').map(encodeURIComponent).join('/');
   }
 
+  function safeDownloadName(doc) {
+    const ext = (doc.ext || (doc.file || '').split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '') || 'pdf';
+    const base = String(doc.title || 'document')
+      .replace(/[\\/:*?"<>|]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 90);
+    return (base || 'document') + '.' + ext;
+  }
+
   function badgeClass(type) {
     if (type === 'قانون') return 'badge-law';
     if (type === 'كتاب دوري') return 'badge-circular';
@@ -253,8 +263,13 @@
         '</div>' +
         '<div class="doc-actions">' +
           '<button class="icon-btn primary js-view" data-id="' + escapeHtml(doc.id) + '" aria-label="عرض التفاصيل">عرض</button>' +
-          '<a class="icon-btn js-open" href="' + fileUrl(doc.file) + '" target="_blank" rel="noopener" aria-label="فتح الملف" title="فتح الملف">' +
-            '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>' +
+          '<a class="icon-btn action-pill js-open" href="' + fileUrl(doc.file) + '" target="_blank" rel="noopener noreferrer" aria-label="فتح في نافذة جديدة" title="فتح في نافذة جديدة">' +
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>' +
+            '<span>فتح</span>' +
+          '</a>' +
+          '<a class="icon-btn action-pill download js-download" href="' + fileUrl(doc.file) + '" download="' + escapeHtml(safeDownloadName(doc)) + '" aria-label="تحميل الملف" title="تحميل الملف">' +
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>' +
+            '<span>تحميل</span>' +
           '</a>' +
         '</div>';
       frag.appendChild(card);
@@ -293,9 +308,24 @@
     }).join('');
 
     const url = fileUrl(doc.file);
+    const dlName = safeDownloadName(doc);
     modalOpen.href = url;
+    modalOpen.setAttribute('target', '_blank');
+    modalOpen.setAttribute('rel', 'noopener noreferrer');
     modalDownload.href = url;
-    modalDownload.setAttribute('download', doc.title + '.' + (doc.ext || 'pdf'));
+    modalDownload.setAttribute('download', dlName);
+    const viewerBar = document.querySelector('.viewer-bar');
+    if (viewerBar) {
+      let quickWrap = viewerBar.querySelector('.viewer-quick-actions');
+      if (!quickWrap) {
+        quickWrap = document.createElement('div');
+        quickWrap.className = 'viewer-quick-actions';
+        viewerBar.appendChild(quickWrap);
+      }
+      quickWrap.innerHTML =
+        '<a class="viewer-link" href="' + url + '" target="_blank" rel="noopener noreferrer">فتح في نافذة جديدة</a>' +
+        '<a class="viewer-link download" href="' + url + '" download="' + escapeHtml(dlName) + '">تحميل الملف</a>';
+    }
 
     const canPreview = (doc.ext || '').toLowerCase() === 'pdf' || ['jpg','jpeg','png'].indexOf((doc.ext||'').toLowerCase()) !== -1;
     if (canPreview) {

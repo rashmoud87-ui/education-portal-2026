@@ -924,3 +924,60 @@ ul { list-style: none; margin: 0; padding: 0; }
   .doc-actions { flex-direction: column; align-items: stretch; }
   .doc-actions .icon-btn { width: 100%; }
 }
+
+
+/* ============ Action Pills & Viewer Quick Links ============ */
+.icon-btn.action-pill {
+  width: auto;
+  padding-inline: 12px;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.icon-btn.action-pill.download {
+  color: var(--primary-dark);
+  background: var(--primary-light);
+  border-color: #bfe0dd;
+}
+.icon-btn.action-pill.download:hover {
+  background: #d7ebe9;
+}
+.viewer-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.viewer-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: #fff;
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+}
+.viewer-link:hover {
+  background: var(--primary-light);
+}
+.viewer-link.download {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.viewer-link.download:hover {
+  background: var(--primary-dark);
+}
+@media (max-width: 680px) {
+  .doc-actions {
+    flex-wrap: wrap;
+  }
+  .doc-actions .icon-btn.action-pill {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+  }
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moe-decisions-v1';
+const CACHE_NAME = 'moe-decisions-v2';
 const APP_SHELL = [
   './',
   './index.html',
