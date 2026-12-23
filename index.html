@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="قرارات التعليم" />
   <title>بوابة قرارات وزارة التربية والتعليم والتعليم الفني</title>
-  <meta name="description" content="مرجع شامل للقرارات الوزارية والكتب الدورية والقوانين الخاصة بوزارة التربية والتعليم والتعليم الفني" />
+  <meta name="description" content="مرجع منظم للقرارات والكتب الدورية والقوانين واللوائح الخاصة بوزارة التربية والتعليم والتعليم الفني وصندوق دعم وتمويل المشروعات التعليمية" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -39,16 +39,16 @@
   <header class="hero">
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container hero-inner">
-      <p class="hero-kicker">المرجع الرقمي الموحد</p>
-      <h1>كل ما يخص <span class="accent">القرارات والتعليمات</span> في مكان واحد</h1>
-      <p class="hero-lead">ابحث واطّلع على القرارات الوزارية، الكتب الدورية، القوانين، ولوائح صندوق دعم وتمويل المشروعات التعليمية — بسرعة وسهولة من أي جهاز.</p>
+      <p class="hero-kicker">مرجع منظم وسهل الوصول</p>
+      <h1>كل ما يخص <span class="accent">القرارات الوزارية</span> في مكان واحد</h1>
+      <p class="hero-lead">ابحث عن القرارات، الكتب الدورية، القوانين، اللوائح، وملفات صندوق دعم وتمويل المشروعات التعليمية. مصنّف حسب نوع المدرسة والموضوع لسهولة الوصول.</p>
 
       <div class="search-wrap">
         <div class="search-bar">
           <div class="search-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           </div>
-          <input id="searchInput" type="search" placeholder="ابحث باسم القرار، رقمه، السنة، أو كلمة مفتاحية..." autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="ابحث باسم القرار، الرقم، السنة، أو كلمة مثل: تجريبي، خاص، دولي، صندوق..." autocomplete="off" />
           <button id="clearSearch" class="clear-btn" aria-label="مسح البحث" title="مسح">×</button>
         </div>
         <div class="search-meta">
@@ -84,7 +84,7 @@
       <div class="section-head">
         <div>
           <p class="section-kicker">التصنيفات</p>
-          <h2 class="section-title">تصفح حسب القسم</h2>
+          <h2 class="section-title">اختر القسم المطلوب</h2>
         </div>
       </div>
       <div class="categories-grid" id="categoriesGrid">
@@ -100,9 +100,9 @@
         <div class="fund-banner-body">
           <p class="fund-kicker">قسم خاص</p>
           <h2>صندوق دعم وتمويل وإدارة وتشييد المشروعات التعليمية</h2>
-          <p>يجمع هذا القسم القوانين والقرارات واللوائح المنظمة للصندوق، بما في ذلك قانون إنشاء الصندوق وتعديلاته والقرارات التنفيذية ذات الصلة.</p>
+          <p>قسم مخصص يجمع القوانين والقرارات والكتب الدورية واللوائح الخاصة بالصندوق، مع تبويبات داخلية لتسهيل الوصول.</p>
           <div class="fund-actions">
-            <button class="btn btn-primary" id="openFundBtn">عرض مستندات الصندوق</button>
+            <button class="btn btn-primary" id="openFundBtn">فتح مستندات الصندوق</button>
             <button class="btn btn-outline-light" id="openFundLawBtn">فتح قانون الصندوق مباشرة</button>
           </div>
         </div>
@@ -114,6 +114,7 @@
         <div>
           <p class="section-kicker">المستندات</p>
           <h2 class="section-title" id="listingTitle">كل المستندات</h2>
+          <p class="section-subtitle" id="listingSubtitle"></p>
         </div>
         <div class="filters-row">
           <label class="filter-label">
@@ -123,6 +124,7 @@
               <option value="قرار وزاري">قرارات وزارية</option>
               <option value="كتاب دوري">كتب دورية</option>
               <option value="قانون">قوانين</option>
+              <option value="لائحة/ضوابط">لوائح وضوابط</option>
               <option value="مستند">مستندات أخرى</option>
             </select>
           </label>
@@ -135,21 +137,22 @@
           <label class="filter-label">
             <span>الترتيب</span>
             <select id="sortFilter" class="filter-select">
-              <option value="year-desc">الأحدث سنة</option>
-              <option value="year-asc">الأقدم سنة</option>
+              <option value="year-desc">الأحدث أولاً</option>
+              <option value="year-asc">الأقدم أولاً</option>
               <option value="title">حسب الاسم</option>
             </select>
           </label>
         </div>
       </div>
 
+      <div class="subtabs" id="subtabs" aria-label="الأقسام الفرعية"></div>
       <div class="results-list" id="resultsList">
         <!-- filled by JS -->
       </div>
       <div class="empty-state" id="emptyState" hidden>
         <div class="empty-icon" aria-hidden="true">🔎</div>
         <h3>لا توجد نتائج مطابقة</h3>
-        <p>جرّب تغيير كلمات البحث أو اختيار تصنيف آخر.</p>
+        <p>جرّب تغيير كلمة البحث أو اختر قسمًا آخر.</p>
         <button class="btn btn-primary" id="resetBtn">عرض كل المستندات</button>
       </div>
       <div class="load-more-wrap">
@@ -162,11 +165,11 @@
     <div class="container footer-inner">
       <div>
         <div class="footer-brand">بوابة قرارات وزارة التربية والتعليم والتعليم الفني</div>
-        <p class="footer-note">مرجع تنظيمي للقرارات والكتب الدورية والقوانين. يُرجى الرجوع إلى الأصل الورقي/الرسمي المعتمد عند الاقتباس.</p>
+        <p class="footer-note">مرجع تنظيمي للقرارات والكتب الدورية والقوانين. يُرجى الرجوع إلى النص الرسمي المنشور عند اتخاذ أي إجراء.</p>
       </div>
       <div class="footer-meta">
         <span id="footerCount"></span>
-        <span>يعمل على الموبايل والكمبيوتر</span>
+        <span>يعمل على الكمبيوتر والموبايل</span>
       </div>
     </div>
   </footer>
@@ -197,8 +200,8 @@
           </div>
           <iframe id="docFrame" class="doc-frame" title="معاينة المستند" loading="lazy"></iframe>
           <div class="doc-fallback" id="docFallback" hidden>
-            <p>لا يمكن عرض هذا النوع من الملفات داخل المتصفح مباشرة.</p>
-            <p>استخدم زر "فتح المستند" أو "تحميل" لعرضه.</p>
+            <p>لا يمكن عرض هذا الملف داخل المتصفح على هذا الجهاز.</p>
+            <p>استخدم زر "فتح المستند" أو "تحميل".</p>
           </div>
         </div>
       </div>

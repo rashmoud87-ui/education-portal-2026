@@ -16,6 +16,8 @@
   const yearFilter = document.getElementById('yearFilter');
   const sortFilter = document.getElementById('sortFilter');
   const listingTitle = document.getElementById('listingTitle');
+  const listingSubtitle = document.getElementById('listingSubtitle');
+  const subtabsEl = document.getElementById('subtabs');
   const resetBtn = document.getElementById('resetBtn');
   const openFundBtn = document.getElementById('openFundBtn');
   const openFundLawBtn = document.getElementById('openFundLawBtn');
@@ -39,6 +41,7 @@
   const state = {
     query: '',
     category: 'all',
+    subtab: 'all',
     type: 'all',
     year: 'all',
     sort: 'year-desc',
@@ -46,27 +49,91 @@
     perPage: 24,
   };
 
-  // ---------- Categories config ----------
-  const CATEGORY_DEFS = [
-    { id: 'all',          name: 'كل المستندات',        icon: '📚', desc: 'عرض كل القرارات والكتب والقوانين', match: () => true },
-    { id: 'decisions',    name: 'القرارات الوزارية',    icon: '📜', desc: 'القرارات ministerial الصادرة', match: (d) => d.type === 'قرار وزاري' || hasCat(d,'قرارات وزارية') },
-    { id: 'circulars',    name: 'الكتب الدورية',        icon: '📩', desc: 'التعاميم والكتب الدورية', match: (d) => d.type === 'كتاب دوري' || hasCat(d,'كتب دورية') },
-    { id: 'laws',         name: 'القوانين',             icon: '⚖️', desc: 'القوانين والتشريعات التعليمية', match: (d) => d.type === 'قانون' || hasCat(d,'قوانين') },
-    { id: 'fund',         name: 'صندوق الدعم',          icon: '🏛️', desc: 'قانون ولوائح وقرارات الصندوق', match: (d) => hasCat(d,'صندوق الدعم') || /صندوق/.test(d.title) },
-    { id: 'experimental', name: 'المدارس التجريبية',    icon: '🧪', desc: 'كل ما يخص المدارس التجريبية', match: (d) => hasCat(d,'مدارس تجريبية') || /تجريب/.test(d.title) },
-    { id: 'private',      name: 'المدارس الخاصة',       icon: '🏫', desc: 'تنظيم ورسوم المدارس الخاصة', match: (d) => hasCat(d,'مدارس خاصة') || /خاص/.test(d.title) },
-    { id: 'international',name: 'المدارس الدولية',      icon: '🌍', desc: 'قرارات ولوائح المدارس الدولية', match: (d) => hasCat(d,'مدارس دولية') || /دولي|دولى/.test(d.title) },
-    { id: 'official',     name: 'المدارس الرسمية',       icon: '🏢', desc: 'المستندات الخاصة بالمدارس الرسمية', match: (d) => hasCat(d,'مدارس رسمية') || /رسمي|رسمى|رسميّة/.test(d.title) },
-    { id: 'japanese',     name: 'المدارس اليابانية',     icon: '🎌', desc: 'المستندات الخاصة بالمدارس اليابانية', match: (d) => hasCat(d,'مدارس يابانية') || /يابان/.test(d.title) },
-    { id: 'services',     name: 'فصول الخدمات المسائية',icon: '🌙', desc: 'قرارات فصول الخدمات والفترة المسائية', match: (d) => hasCat(d,'فصول خدمات مسائية') || /مسائ|خدمات/.test(d.title) },
-    { id: 'special',      name: 'التربية الخاصة والدمج', icon: '🤝', desc: 'مستندات الدمج والتربية الخاصة', match: (d) => hasCat(d,'تربية خاصة ودمج') || /دمج|تربية خاصة|احتياجات/.test(d.title) },
-  ];
-
+  // ---------- Helpers ----------
   function hasCat(doc, cat) {
     return Array.isArray(doc.categories) && doc.categories.indexOf(cat) !== -1;
   }
+  function hasAnyCat(doc, cats) {
+    return Array.isArray(doc.categories) && cats.some(c => doc.categories.indexOf(c) !== -1);
+  }
+  function isType(doc, t) { return doc.type === t; }
+  function textOf(doc) { return (doc.title || '') + ' ' + (doc.categories || []).join(' '); }
 
-  // ---------- Helpers ----------
+  // ---------- Categories config ----------
+  const CATEGORY_DEFS = [
+    { id: 'all',          name: 'كل المستندات',        icon: '📚', desc: 'عرض كل القرارات والكتب والقوانين', match: () => true },
+    { id: 'decisions',    name: 'القرارات الوزارية',    icon: '📜', desc: 'القرارات ministerial المنشورة', match: (d) => isType(d,'قرار وزاري') || hasCat(d,'قرارات وزارية') },
+    { id: 'circulars',    name: 'الكتب الدورية',        icon: '📩', desc: 'التعاميم والكتب الدورية', match: (d) => isType(d,'كتاب دوري') || hasCat(d,'كتب دورية') },
+    { id: 'laws',         name: 'القوانين',             icon: '⚖️', desc: 'القوانين والتشريعات التعليمية', match: (d) => isType(d,'قانون') || hasCat(d,'قوانين') },
+    { id: 'fund',         name: 'صندوق الدعم',          icon: '🏛️', desc: 'كل ما يخص صندوق دعم وتمويل المشروعات التعليمية', match: (d) => hasCat(d,'صندوق الدعم') || /صندوق|دعم وتمويل|المشروعات التعليمية/.test(d.title) },
+    { id: 'official',     name: 'المدارس الرسمية/الحكومية', icon: '🏫', desc: 'مستندات المدارس الرسمية والحكومية', match: (d) => hasCat(d,'المدارس الرسمية/الحكومية') || /حكومي|حكومية|رسمي|رسمية|رسميه/.test(d.title) },
+    { id: 'experimental', name: 'المدارس التجريبية',    icon: '🧪', desc: 'كل ما يخص المدارس التجريبية', match: (d) => hasCat(d,'المدارس التجريبية') || /تجريب/.test(d.title) },
+    { id: 'private',      name: 'المدارس الخاصة',       icon: '🏢', desc: 'تنظيم وأحكام المدارس الخاصة', match: (d) => hasCat(d,'المدارس الخاصة') || /خاص|خاصة|أهلي|اهلي/.test(d.title) },
+    { id: 'international',name: 'المدارس الدولية',      icon: '🌍', desc: 'قرارات ولوائح المدارس الدولية', match: (d) => hasCat(d,'المدارس الدولية') || /دولي|دولية|دولى/.test(d.title) },
+    { id: 'fees',         name: 'المصروفات والرسوم',    icon: '💳', desc: 'المصروفات الدراسية والرسوم ومقابل الخدمات', match: (d) => hasCat(d,'المصروفات والرسوم') || /مصروف|رسوم|مقابل خدمة|قيمة كتاب|كتب مدرسية/.test(d.title) },
+    { id: 'japanese',     name: 'المدارس اليابانية',     icon: '🎌', desc: 'مستندات خاصة بالمدارس اليابانية', match: (d) => hasCat(d,'المدارس اليابانية') || /يابان/.test(d.title) },
+    { id: 'services',     name: 'فصول الخدمات/المسائية',icon: '🌙', desc: 'قرارات فصول الخدمات والفترة المسائية', match: (d) => hasCat(d,'فصول الخدمات/المسائية') || /خدمات|مسائي|مسائية|فترة ثانية/.test(d.title) },
+    { id: 'exams',        name: 'الامتحانات وشؤون الطلاب', icon: '📝', desc: 'الامتحانات والقبول والشهادات وشؤون الطلاب', match: (d) => hasCat(d,'الامتحانات وشؤون الطلاب') || /امتحان|شهادة|قبول|تقدير|دبلوم|ثانوي|اعدادي|إعدادي|ابتدائي/.test(d.title) },
+    { id: 'special',      name: 'التربية الخاصة والدمج', icon: '🤝', desc: 'مستندات الدمج والتربية الخاصة', match: (d) => hasCat(d,'التربية الخاصة والدمج') || /دمج|تربية خاصة|احتياجات/.test(d.title) },
+  ];
+
+  // ---------- Subtabs ----------
+  const TYPE_SUBTABS = [
+    { id: 'all', name: 'الكل', match: () => true },
+    { id: 'decision', name: 'قرارات وزارية', match: (d) => isType(d,'قرار وزاري') || hasCat(d,'قرارات وزارية') },
+    { id: 'circular', name: 'كتب دورية', match: (d) => isType(d,'كتاب دوري') || hasCat(d,'كتب دورية') },
+    { id: 'law', name: 'قوانين', match: (d) => isType(d,'قانون') || hasCat(d,'قوانين') },
+    { id: 'reg', name: 'لوائح وضوابط', match: (d) => isType(d,'لائحة/ضوابط') || hasCat(d,'لوائح وضوابط') },
+    { id: 'other', name: 'أخرى', match: (d) => !isType(d,'قرار وزاري') && !isType(d,'كتاب دوري') && !isType(d,'قانون') && !isType(d,'لائحة/ضوابط') && !hasCat(d,'قرارات وزارية') && !hasCat(d,'كتب دورية') && !hasCat(d,'قوانين') && !hasCat(d,'لوائح وضوابط') },
+  ];
+
+  const SUBJECT_SUBTABS = [
+    { id: 'all', name: 'الكل', match: () => true },
+    { id: 'official', name: 'المدارس الرسمية/الحكومية', match: (d) => hasCat(d,'المدارس الرسمية/الحكومية') || /حكومي|حكومية|رسمي|رسمية/.test(d.title) },
+    { id: 'experimental', name: 'المدارس التجريبية', match: (d) => hasCat(d,'المدارس التجريبية') || /تجريب/.test(d.title) },
+    { id: 'private', name: 'المدارس الخاصة', match: (d) => hasCat(d,'المدارس الخاصة') || /خاص|خاصة|أهلي|اهلي/.test(d.title) },
+    { id: 'international', name: 'المدارس الدولية', match: (d) => hasCat(d,'المدارس الدولية') || /دولي|دولية|دولى/.test(d.title) },
+    { id: 'fees', name: 'المصروفات والرسوم', match: (d) => hasCat(d,'المصروفات والرسوم') || /مصروف|رسوم|مقابل خدمة|قيمة كتاب/.test(d.title) },
+    { id: 'fund', name: 'صندوق الدعم', match: (d) => hasCat(d,'صندوق الدعم') || /صندوق|دعم وتمويل/.test(d.title) },
+    { id: 'exams', name: 'الامتحانات وشؤون الطلاب', match: (d) => hasCat(d,'الامتحانات وشؤون الطلاب') || /امتحان|شهادة|قبول|دبلوم/.test(d.title) },
+    { id: 'other', name: 'أخرى', match: (d) => !hasCat(d,'المدارس الرسمية/الحكومية') && !hasCat(d,'المدارس التجريبية') && !hasCat(d,'المدارس الخاصة') && !hasCat(d,'المدارس الدولية') && !hasCat(d,'المصروفات والرسوم') && !hasCat(d,'صندوق الدعم') && !hasCat(d,'الامتحانات وشؤون الطلاب') && !/حكومي|رسمي|تجريب|خاص|خاصة|دولي|مصروف|رسوم|صندوق|امتحان|شهادة|قبول/.test(d.title) },
+  ];
+
+  const FUND_SUBTABS = [
+    { id: 'all', name: 'الكل', match: () => true },
+    { id: 'law', name: 'قوانين', match: (d) => isType(d,'قانون') || hasCat(d,'قوانين') || /قانون/.test(d.title) },
+    { id: 'decision', name: 'قرارات وزارية', match: (d) => isType(d,'قرار وزاري') || hasCat(d,'قرارات وزارية') || /قرار/.test(d.title) },
+    { id: 'circular', name: 'كتب دورية', match: (d) => isType(d,'كتاب دوري') || hasCat(d,'كتب دورية') || /دوري|دورى|كتاب/.test(d.title) },
+    { id: 'reg', name: 'لوائح وضوابط', match: (d) => isType(d,'لائحة/ضوابط') || hasCat(d,'لوائح وضوابط') || /لائحة|ضوابط|نظام/.test(d.title) },
+    { id: 'other', name: 'نماذج/أخرى', match: (d) => {
+      const isLaw = isType(d,'قانون') || hasCat(d,'قوانين') || /قانون/.test(d.title);
+      const isDec = isType(d,'قرار وزاري') || hasCat(d,'قرارات وزارية') || /قرار/.test(d.title);
+      const isCirc = isType(d,'كتاب دوري') || hasCat(d,'كتب دورية') || /دوري|دورى/.test(d.title);
+      const isReg = isType(d,'لائحة/ضوابط') || hasCat(d,'لوائح وضوابط') || /لائحة|ضوابط|نظام/.test(d.title);
+      return !(isLaw || isDec || isCirc || isReg);
+    }},
+  ];
+
+  function getSubtabsForCategory(catId) {
+    if (catId === 'all') return null;
+    if (catId === 'fund') return FUND_SUBTABS;
+    if (catId === 'decisions' || catId === 'circulars' || catId === 'laws') return SUBJECT_SUBTABS;
+    // school/subject categories: show type subtabs
+    return TYPE_SUBTABS;
+  }
+
+  function getActiveCategoryDef() {
+    return CATEGORY_DEFS.find(c => c.id === state.category) || CATEGORY_DEFS[0];
+  }
+  function getActiveSubtabs() {
+    return getSubtabsForCategory(state.category);
+  }
+  function getActiveSubtabDef() {
+    const tabs = getActiveSubtabs();
+    if (!tabs) return null;
+    return tabs.find(t => t.id === state.subtab) || tabs[0];
+  }
+
   function normalizeArabic(str) {
     if (!str) return '';
     return String(str)
@@ -77,8 +144,8 @@
       .replace(/ؤ/g, 'و')
       .replace(/ئ/g, 'ي')
       .replace(/ء/g, '')
-      .replace(/[ًٌٍَُِّْ]/g, '')
-      .replace(/ـ/g, '')
+      .replace(/[ًٌٍَُِّْـ]/g, '')
+      .replace(/‎/g, '')
       .replace(/[^\u0621-\u064Aa-z0-9\s]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -94,8 +161,7 @@
   }
 
   function fileUrl(relPath) {
-    // Encode each path segment to keep slashes
-    return relPath.split('/').map(encodeURIComponent).join('/');
+    return String(relPath).split('/').map(encodeURIComponent).join('/');
   }
 
   function safeDownloadName(doc) {
@@ -134,16 +200,21 @@
     return n;
   }
 
-  function getActiveCategoryDef() {
-    return CATEGORY_DEFS.find(c => c.id === state.category) || CATEGORY_DEFS[0];
+  function countForSubtab(catDef, subtabDef) {
+    let n = 0;
+    for (const d of DOCS) {
+      if (!catDef.match(d)) continue;
+      if (subtabDef.match(d)) n++;
+    }
+    return n;
   }
 
   // ---------- Stats ----------
   function renderStats() {
     const total = DOCS.length;
-    const decisions = DOCS.filter(d => d.type === 'قرار وزاري').length;
-    const circulars = DOCS.filter(d => d.type === 'كتاب دوري').length;
-    const laws = DOCS.filter(d => d.type === 'قانون').length;
+    const decisions = DOCS.filter(d => d.type === 'قرار وزاري' || hasCat(d,'قرارات وزارية')).length;
+    const circulars = DOCS.filter(d => d.type === 'كتاب دوري' || hasCat(d,'كتب دورية')).length;
+    const laws = DOCS.filter(d => d.type === 'قانون' || hasCat(d,'قوانين')).length;
     document.getElementById('statTotal').textContent = total;
     document.getElementById('statDecisions').textContent = decisions;
     document.getElementById('statCirculars').textContent = circulars;
@@ -153,6 +224,7 @@
 
   // ---------- Year filter ----------
   function populateYears() {
+    yearFilter.innerHTML = '<option value="all">كل السنوات</option>';
     const years = Array.from(new Set(DOCS.map(d => d.year).filter(Boolean))).sort((a,b) => b.localeCompare(a));
     for (const y of years) {
       const opt = document.createElement('option');
@@ -176,8 +248,8 @@
         '<div class="cat-count">' + count + ' مستند</div>';
       btn.addEventListener('click', () => {
         state.category = def.id;
+        state.subtab = 'all';
         state.page = 1;
-        // sync type filter for convenience
         if (def.id === 'decisions') state.type = 'قرار وزاري';
         else if (def.id === 'circulars') state.type = 'كتاب دوري';
         else if (def.id === 'laws') state.type = 'قانون';
@@ -191,29 +263,80 @@
     });
   }
 
+  // ---------- Subtabs ----------
+  function renderSubtabs() {
+    const tabs = getActiveSubtabs();
+    const catDef = getActiveCategoryDef();
+    if (!tabs) {
+      subtabsEl.innerHTML = '';
+      subtabsEl.classList.remove('show');
+      listingSubtitle.textContent = '';
+      return;
+    }
+    // Keep only subtabs that have items (except "all")
+    const visible = tabs.filter(t => t.id === 'all' || countForSubtab(catDef, t) > 0);
+    if (visible.length <= 1) {
+      subtabsEl.innerHTML = '';
+      subtabsEl.classList.remove('show');
+      listingSubtitle.textContent = '';
+      return;
+    }
+    if (!visible.find(t => t.id === state.subtab)) state.subtab = 'all';
+
+    subtabsEl.classList.add('show');
+    subtabsEl.innerHTML = '';
+    visible.forEach(t => {
+      const count = countForSubtab(catDef, t);
+      const btn = document.createElement('button');
+      btn.className = 'subtab-btn' + (state.subtab === t.id ? ' active' : '');
+      btn.type = 'button';
+      btn.innerHTML = '<span>' + escapeHtml(t.name) + '</span><span class="subtab-count">' + count + '</span>';
+      btn.addEventListener('click', () => {
+        state.subtab = t.id;
+        state.page = 1;
+        // when subtab represents a type, sync type filter for clarity
+        if (state.category === 'fund' || TYPE_SUBTABS.some(x => x.id === t.id && ['decision','circular','law','reg'].includes(x.id))) {
+          if (t.id === 'decision') { state.type = 'all'; typeFilter.value = 'all'; }
+          else if (t.id === 'circular') { state.type = 'all'; typeFilter.value = 'all'; }
+          else if (t.id === 'law') { state.type = 'all'; typeFilter.value = 'all'; }
+        }
+        renderSubtabs();
+        render();
+      });
+      subtabsEl.appendChild(btn);
+    });
+
+    if (state.category === 'fund') {
+      listingSubtitle.textContent = 'اختر تبويبًا داخليًا لعرض قسم محدد داخل صندوق الدعم.';
+    } else if (state.category === 'decisions' || state.category === 'circulars' || state.category === 'laws') {
+      listingSubtitle.textContent = 'يمكنك التصفية حسب نوع المدرسة/الموضوع داخل هذا القسم.';
+    } else {
+      listingSubtitle.textContent = 'تبويبات داخلية لتقسيم المستندات حسب النوع.';
+    }
+  }
+
   // ---------- Filtering ----------
   function getFiltered() {
     const q = normalizeArabic(state.query);
     const catDef = getActiveCategoryDef();
+    const subtabDef = getActiveSubtabDef();
     let list = DOCS.filter(d => {
       if (!catDef.match(d)) return false;
+      if (subtabDef && !subtabDef.match(d)) return false;
       if (state.type !== 'all' && d.type !== state.type) return false;
       if (state.year !== 'all' && d.year !== state.year) return false;
       if (q) {
         const hay = normalizeArabic([d.title, d.number, d.year, d.type, (d.categories||[]).join(' '), d.ext].join(' '));
-        // also search original (for numbers/latin)
         const hayRaw = (d.title + ' ' + (d.number||'') + ' ' + (d.year||'')).toLowerCase();
         if (hay.indexOf(q) === -1 && hayRaw.indexOf(state.query.toLowerCase().trim()) === -1) return false;
       }
       return true;
     });
 
-    // sort
     list.sort((a,b) => {
-      if (state.sort === 'title') return a.title.localeCompare(b.title, 'ar');
-      if (state.sort === 'year-asc') return (a.year || '0000').localeCompare(b.year || '0000') || a.title.localeCompare(b.title, 'ar');
-      // year-desc default
-      return (b.year || '0000').localeCompare(a.year || '0000') || a.title.localeCompare(b.title, 'ar');
+      if (state.sort === 'title') return (a.title || '').localeCompare((b.title || ''), 'ar');
+      if (state.sort === 'year-asc') return (a.year || '0000').localeCompare(b.year || '0000') || (a.title || '').localeCompare((b.title || ''), 'ar');
+      return (b.year || '0000').localeCompare(a.year || '0000') || (a.title || '').localeCompare((b.title || ''), 'ar');
     });
     return list;
   }
@@ -222,12 +345,14 @@
   function render() {
     const list = getFiltered();
     const catDef = getActiveCategoryDef();
+    const subtabDef = getActiveSubtabDef();
     const total = list.length;
     const shown = list.slice(0, state.page * state.perPage);
 
     resultsCount.textContent = total;
-    activeFilterLabel.textContent = catDef.name + (state.year !== 'all' ? ' — ' + state.year : '') + (state.type !== 'all' && state.category === 'all' ? ' — ' + state.type : '');
-    listingTitle.textContent = catDef.name;
+    const subtabLabel = (subtabDef && state.subtab !== 'all') ? ' / ' + subtabDef.name : '';
+    activeFilterLabel.textContent = catDef.name + subtabLabel + (state.year !== 'all' ? ' ? ' + state.year : '') + (state.type !== 'all' && state.category === 'all' ? ' ? ' + state.type : '');
+    listingTitle.textContent = catDef.name + (subtabLabel ? ' — ' + subtabDef.name : '');
 
     resultsList.innerHTML = '';
     if (shown.length === 0) {
@@ -243,8 +368,8 @@
       card.className = 'doc-card';
       const metaParts = [];
       if (doc.number) metaParts.push('<span><span class="meta-label">رقم:</span> <strong>' + escapeHtml(doc.number) + '</strong></span>');
-      if (doc.year) metaParts.push('<span><span class="meta-label">السنة:</span> <strong>' + escapeHtml(doc.year) + '</strong></span>');
-      metaParts.push('<span><span class="meta-label">الصيغة:</span> ' + escapeHtml((doc.ext || '').toUpperCase()) + '</span>');
+      if (doc.year) metaParts.push('<span><span class="meta-label">سنة:</span> <strong>' + escapeHtml(doc.year) + '</strong></span>');
+      metaParts.push('<span><span class="meta-label">النوع:</span> ' + escapeHtml((doc.ext || '').toUpperCase()) + '</span>');
 
       const tags = (doc.categories || []).slice(0, 4).map(c => {
         const cls = c === 'صندوق الدعم' ? 'tag tag-fund' : 'tag';
@@ -262,12 +387,12 @@
           '<div class="doc-tags">' + tags + '</div>' +
         '</div>' +
         '<div class="doc-actions">' +
-          '<button class="icon-btn primary js-view" data-id="' + escapeHtml(doc.id) + '" aria-label="عرض التفاصيل">عرض</button>' +
+          '<button class="icon-btn primary js-view" data-id="' + escapeHtml(String(doc.id)) + '" aria-label="عرض التفاصيل">عرض</button>' +
           '<a class="icon-btn action-pill js-open" href="' + fileUrl(doc.file) + '" target="_blank" rel="noopener noreferrer" aria-label="فتح في نافذة جديدة" title="فتح في نافذة جديدة">' +
             '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>' +
             '<span>فتح</span>' +
           '</a>' +
-          '<a class="icon-btn action-pill download js-download" href="' + fileUrl(doc.file) + '" download="' + escapeHtml(safeDownloadName(doc)) + '" aria-label="تحميل الملف" title="تحميل الملف">' +
+          '<a class="icon-btn action-pill download js-download" href="' + fileUrl(doc.file) + '" download="' + escapeHtml(safeDownloadName(doc)) + '" aria-label="تحميل المستند" title="تحميل المستند">' +
             '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>' +
             '<span>تحميل</span>' +
           '</a>' +
@@ -276,7 +401,6 @@
     });
     resultsList.appendChild(frag);
 
-    // wire view buttons
     resultsList.querySelectorAll('.js-view').forEach(btn => {
       btn.addEventListener('click', () => openDoc(btn.dataset.id));
     });
@@ -286,7 +410,7 @@
 
   // ---------- Modal ----------
   function findDoc(id) {
-    return DOCS.find(d => d.id === id) || null;
+    return DOCS.find(d => String(d.id) === String(id)) || null;
   }
 
   function openDoc(id) {
@@ -298,8 +422,8 @@
     const meta = [];
     if (doc.number) meta.push('<span class="meta-item"><span>الرقم:</span> <strong>' + escapeHtml(doc.number) + '</strong></span>');
     if (doc.year) meta.push('<span class="meta-item"><span>السنة:</span> <strong>' + escapeHtml(doc.year) + '</strong></span>');
-    meta.push('<span class="meta-item"><span>الصيغة:</span> <strong>' + escapeHtml((doc.ext||'').toUpperCase()) + '</strong></span>');
-    meta.push('<span class="meta-item"><span>التصنيف:</span> <strong>' + escapeHtml((doc.categories||[]).join('، ')) + '</strong></span>');
+    meta.push('<span class="meta-item"><span>النوع:</span> <strong>' + escapeHtml((doc.ext||'').toUpperCase()) + '</strong></span>');
+    meta.push('<span class="meta-item"><span>التصنيفات:</span> <strong>' + escapeHtml((doc.categories||[]).join(' • ')) + '</strong></span>');
     modalMeta.innerHTML = meta.join('');
 
     modalTags.innerHTML = (doc.categories || []).map(c => {
@@ -314,6 +438,7 @@
     modalOpen.setAttribute('rel', 'noopener noreferrer');
     modalDownload.href = url;
     modalDownload.setAttribute('download', dlName);
+
     const viewerBar = document.querySelector('.viewer-bar');
     if (viewerBar) {
       let quickWrap = viewerBar.querySelector('.viewer-quick-actions');
@@ -327,12 +452,13 @@
         '<a class="viewer-link download" href="' + url + '" download="' + escapeHtml(dlName) + '">تحميل الملف</a>';
     }
 
-    const canPreview = (doc.ext || '').toLowerCase() === 'pdf' || ['jpg','jpeg','png'].indexOf((doc.ext||'').toLowerCase()) !== -1;
+    const ext = (doc.ext || '').toLowerCase();
+    const canPreview = ext === 'pdf' || ['jpg','jpeg','png'].indexOf(ext) !== -1;
     if (canPreview) {
       docFrame.hidden = false;
       docFallback.hidden = true;
       docFrame.src = url;
-      viewerHint.textContent = (doc.ext || '').toLowerCase() === 'pdf' ? 'إذا لم تظهر المعاينة، استخدم زر الفتح.' : '';
+      viewerHint.textContent = ext === 'pdf' ? 'إذا لم يظهر الملف، استخدم زر الفتح.' : '';
     } else {
       docFrame.hidden = true;
       docFrame.src = 'about:blank';
@@ -343,9 +469,7 @@
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-
-    // update hash
-    try { history.replaceState(null, '', '#doc=' + encodeURIComponent(doc.id)); } catch (e) { location.hash = '#doc=' + encodeURIComponent(doc.id); }
+    try { history.replaceState(null, '', '#doc=' + encodeURIComponent(String(doc.id))); } catch (e) { location.hash = '#doc=' + encodeURIComponent(String(doc.id)); }
   }
 
   function closeModal() {
@@ -353,10 +477,7 @@
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     docFrame.src = 'about:blank';
-    try {
-      const clean = location.pathname + location.search;
-      history.replaceState(null, '', clean);
-    } catch (e) { /* ignore */ }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
   }
 
   // ---------- Events ----------
@@ -404,6 +525,7 @@
   resetBtn.addEventListener('click', () => {
     state.query = '';
     state.category = 'all';
+    state.subtab = 'all';
     state.type = 'all';
     state.year = 'all';
     state.sort = 'year-desc';
@@ -413,6 +535,7 @@
     yearFilter.value = 'all';
     sortFilter.value = 'year-desc';
     renderCategories();
+    renderSubtabs();
     render();
   });
 
@@ -429,7 +552,6 @@
       modalCopy.textContent = 'تم النسخ';
       setTimeout(() => { modalCopy.textContent = 'نسخ اسم المستند'; }, 1400);
     } catch (e) {
-      // fallback
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -444,30 +566,32 @@
   // Fund buttons
   openFundBtn.addEventListener('click', () => {
     state.category = 'fund';
+    state.subtab = 'all';
     state.type = 'all';
     state.page = 1;
     typeFilter.value = 'all';
     renderCategories();
+    renderSubtabs();
     render();
     document.querySelector('.section-head-row').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   openFundLawBtn.addEventListener('click', () => {
-    // prefer top-level "قانون الصندوق.pdf" or any doc with title containing قانون الصندوق
-    let doc = DOCS.find(d => d.file === 'قانون الصندوق.pdf');
-    if (!doc) doc = DOCS.find(d => /قانون الصندوق/.test(d.title));
-    if (!doc) doc = DOCS.find(d => hasCat(d,'صندوق الدعم') && d.type === 'قانون');
+    let doc = DOCS.find(d => /قانون\s*213|213.*2020.*صندوق|قانون الصندوق/.test(d.title) && /صندوق|دعم/.test(d.title + ' ' + (d.categories||[]).join(' ')));
+    if (!doc) doc = DOCS.find(d => /قانون/.test(d.title) && /صندوق|227|213/.test(d.title));
+    if (!doc) doc = DOCS.find(d => (hasCat(d,'صندوق الدعم') || /صندوق/.test(d.title)) && (d.type === 'قانون' || hasCat(d,'قوانين')));
     if (doc) openDoc(doc.id);
     else {
       state.category = 'fund';
-      state.type = 'قانون';
-      typeFilter.value = 'قانون';
+      state.subtab = 'law';
+      state.type = 'all';
+      typeFilter.value = 'all';
       renderCategories();
+      renderSubtabs();
       render();
     }
   });
 
-  // ---------- Deep link ----------
   function openFromHash() {
     const m = (location.hash || '').match(/doc=([^&]+)/);
     if (m) {
@@ -476,11 +600,11 @@
     }
   }
 
-  // ---------- Init ----------
   function init() {
     renderStats();
     populateYears();
     renderCategories();
+    renderSubtabs();
     render();
     openFromHash();
   }
@@ -489,4 +613,3 @@
   else init();
 
 })();
-
